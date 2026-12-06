@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>(function(){try{if(typeof window.__APK_BUILD__==='undefined'&&/; wv\)/.test(navigator.userAgent||'')){window.__APK_BUILD__=0;}}catch(e){}})();</script>
 <title>خدمات — Khadamat</title>
 <meta name="description" content="صيدليات الحراسة والأقرب إليك، صرف العملات، أسعار الذهب، والطقس في المغرب">
 <meta name="theme-color" content="#062e21">
@@ -1131,7 +1132,7 @@ $('z-calc').onclick = function () {
 
 <script>
 /* ===== settings + in-app update ===== */
-var APP_VERSION = '1.3.0';
+var APP_VERSION = '1.3.1';
 $('app-version').textContent = APP_VERSION;
 $('btn-settings').onclick = function () { errCount(); $('settings-overlay').classList.add('open'); };
 $('btn-close-settings').onclick = function () { $('settings-overlay').classList.remove('open'); };
@@ -1149,6 +1150,7 @@ function khCheckUpdate(manual) {
     var st = $('update-status');
     if (j && typeof window.__APK_BUILD__ === 'number' && j.apkMinBuild && j.apkMinBuild > window.__APK_BUILD__) {
       st.textContent = '🆕 تتوفر نسخة أحدث من التطبيق (' + (j.version||'') + ') — ثبّت آخر إصدار';
+      if (!manual && window.khShowUpdateDialog) khShowUpdateDialog(j.version, j.apkUrl, true);
       khUpdatePending = false;
       $('btn-check-update').textContent = '⬇ تحميل';
       $('btn-check-update').onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/Khadamat/releases/latest/download/app-release.apk', '_blank'); };
@@ -1259,12 +1261,12 @@ errCount();
   </div>
 </div>
 <script>
-window.khShowUpdateDialog = function (ver) {
+window.khShowUpdateDialog = function (ver, apkUrl, forceApk) {
   var d = document.getElementById('update-dialog');
   if (!d) return;
   document.getElementById('update-dialog-ver').textContent = 'الإصدار ' + ver + ' متاح الآن';
   d.classList.add('open');
-  document.getElementById('btn-update-now').onclick = function () { d.classList.remove('open'); khApplyUpdate(); };
+  document.getElementById('btn-update-now').onclick = function () { d.classList.remove('open'); if (forceApk && apkUrl) { window.open(apkUrl, '_blank'); return; } khApplyUpdate(); };
   document.getElementById('btn-update-later').onclick = function () { d.classList.remove('open'); };
 };
 </script>

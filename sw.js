@@ -1,11 +1,10 @@
 // Khadamat Service Worker - offline cache + in-app updates
-const VERSION = '1.2.0';
+const VERSION = '1.3.1';
 const CACHE = 'khadamat-' + VERSION;
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'version.json',
   'assets/logo.png',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
@@ -13,6 +12,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', function (event) {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
       return Promise.all(SHELL.map(function (u) { return cache.add(u).catch(function () { return null; }); }));
@@ -42,8 +42,28 @@ self.addEventListener('fetch', function (event) {
   // Live APIs: never cache in SW (the app caches last results in localStorage)
   if (/open-meteo|er-api|gold-api|overpass|nominatim/.test(url.href)) return;
 
+  // version.json: always fresh, never cached
+  if (url.origin === location.origin && /version\.json/.test(url.pathname)) {
+    event.respondWith(fetch(req));
+    return;
+  }
+
+  // Navigations + index.html: network-first so updates arrive immediately
+  if (req.mode === 'navigate' || (url.origin === location.origin && /(^|\/)index\.html$/.test(url.pathname))) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (m) { return m || caches.match('index.html'); });
+      })
+    );
+    return;
+  }
+
   // App data JSON: network-first, fall back to cache
-  if (url.origin === location.origin && /assets\/data\/.*\.json|version\.json/.test(url.pathname)) {
+  if (url.origin === location.origin && /assets\/data\/.*\.json/.test(url.pathname)) {
     event.respondWith(
       fetch(req).then(function (res) {
         const copy = res.clone();
