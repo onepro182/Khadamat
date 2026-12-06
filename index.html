@@ -288,6 +288,8 @@ table.inh-table td{padding:8px;border-bottom:1px solid rgba(255,255,255,.08)}
     <div id="update-status" class="note" style="text-align:right;padding:4px">آخر فحص: —</div>
     <div class="mrow"><div class="l">ℹ️ الإصدار</div><span class="note" id="app-version">1.2.0</span></div>
     <div class="mrow"><div class="l">❤️ ادعمنا</div><button class="btn ghost" id="btn-support-us">ادعمنا</button></div>
+    <div class="mrow" id="row-apk-dl"><div class="l">🤖 تطبيق أندرويد</div><a class="btn ghost" href="https://github.com/onepro182/Khadamat/releases/latest/download/app-release.apk" target="_blank" rel="noopener">⬇ تحميل APK</a></div>
+    <div class="mrow" id="row-apk-qr"><div class="l">امسح للتحميل</div><img src="assets/qr-android.png" alt="QR أندرويد" style="width:72px;height:72px;background:#fff;border-radius:8px;padding:4px;"></div>
     <div class="mrow"><div class="l">🧱 تطبيق مصاحب</div><a href="https://yamousahil.pages.dev/" target="_blank" rel="noopener" style="color:var(--gold2);font-size:13px">يا مُسهِّل (إسلاميات)</a></div>
     <div class="mrow"><div class="l">⚠️ سجل الأخطاء</div><button class="btn ghost" id="btn-errors">عرض (0)</button></div>
     <div class="note" id="errors-list" style="display:none;text-align:right;max-height:150px;overflow-y:auto"></div>
@@ -1150,7 +1152,7 @@ function khCheckUpdate(manual) {
       st.textContent = '🆕 تتوفر نسخة أحدث من التطبيق (' + (j.version||'') + ') — ثبّت آخر إصدار';
       khUpdatePending = false;
       $('btn-check-update').textContent = '⬇ تحميل';
-      $('btn-check-update').onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/Khadamat/releases/latest', '_blank'); };
+      $('btn-check-update').onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/Khadamat/releases/latest/download/app-release.apk', '_blank'); };
       return;
     }
     if (j && j.version && j.version !== APP_VERSION) {
@@ -1262,6 +1264,12 @@ window.khShowUpdateDialog = function (ver) {
   document.getElementById('btn-update-now').onclick = function () { d.classList.remove('open'); khApplyUpdate(); };
   document.getElementById('btn-update-later').onclick = function () { d.classList.remove('open'); };
 };
+</script>
+<script>
+(function(){
+  function h(){ try { if (typeof window.__APK_BUILD__ === 'number') { ['row-apk-dl','row-apk-qr'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display='none'; }); } } catch(e){} }
+  h(); setInterval(h, 1500);
+})();
 </script>
 </body>
 </html>
