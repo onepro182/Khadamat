@@ -185,10 +185,17 @@ table.inh-table td{padding:8px;border-bottom:1px solid rgba(255,255,255,.08)}
   <div id="screen-weather" class="screen">
     <div class="bar"><button class="icon-btn" data-back>→</button><h2>🌤️ الطقس</h2></div>
     <div class="panel">
-      <label class="lbl">المدينة</label>
+      <label class="lbl">القارة والبلد والمدينة</label>
       <div class="row">
-        <select id="w-city"></select>
+        <select id="w-continent"></select>
+        <select id="w-country"></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="w-search" type="text" placeholder="🔍 ابحث عن مدينة..." style="flex:1">
         <button class="icon-btn" id="w-locate" title="موقعي" style="flex:0 0 44px;height:44px">📍</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="w-city"></select>
       </div>
     </div>
     <div class="panel" style="text-align:center" id="w-now">
@@ -548,12 +555,9 @@ var W_CODES = { 0:['☀️','سماء صافية'],1:['🌤️','صافية غا
   80:['🌦️','زخات خفيفة'],81:['🌦️','زخات'],82:['🌦️','زخات عنيفة'],
   85:['🌨️','زخات ثلجية'],86:['🌨️','زخات ثلجية كثيفة'],95:['⛈️','عاصفة رعدية'],96:['⛈️','عاصفة مع بَرَد'],99:['⛈️','عاصفة مع بَرَد غزير'] };
 var W_DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-var wInited = false;
+var wInited = false, W_WORLD = null;
 function initWeather() {
   if (wInited) return; wInited = true;
-  var sel = $('w-city');
-  W_CITIES.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.n; sel.appendChild(o); });
-  sel.onchange = function () { loadWeather(W_CITIES[sel.value].la, W_CITIES[sel.value].lo, W_CITIES[sel.value].n); };
   $('w-locate').onclick = function () {
     $('w-status').textContent = '⏳ جاري تحديد الموقع...';
     navigator.geolocation.getCurrentPosition(function (p) {
@@ -562,7 +566,56 @@ function initWeather() {
   };
   var saved = cached('kh_weather');
   if (saved && saved.data) { renderWeather(saved.data, saved.name); $('w-status').textContent = '📴 آخر تحديث ' + fmtAge(saved.ts); }
-  else loadWeather(W_CITIES[0].la, W_CITIES[0].lo, W_CITIES[0].n);
+  fetchJson('assets/data/world-cities.json', 15000).then(function (w) {
+    W_WORLD = w;
+    var cs = $('w-continent');
+    w.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.n; cs.appendChild(o); });
+    cs.onchange = function () { wFillCountries(); };
+    wFillCountries(true);
+    $('w-search').oninput = function () { wFillCities($('w-search').value.trim()); };
+  }).catch(function (e) {
+    logErr('weather-world: ' + e.message);
+    var sel = $('w-city');
+    W_CITIES.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.n; sel.appendChild(o); });
+    sel.onchange = function () { loadWeather(W_CITIES[sel.value].la, W_CITIES[sel.value].lo, W_CITIES[sel.value].n); };
+    if (!saved || !saved.data) loadWeather(W_CITIES[0].la, W_CITIES[0].lo, W_CITIES[0].n);
+  });
+}
+function wFillCountries(first) {
+  var cont = W_WORLD[+($('w-continent').value || 0)];
+  var sel = $('w-country'); sel.innerHTML = '';
+  cont.countries.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.n; sel.appendChild(o); });
+  sel.onchange = function () { wFillCities(''); };
+  if (first) {
+    var mi = cont.countries.findIndex(function (c) { return c.cc === 'MA'; });
+    if (cont.id !== 'AF' || mi < 0) {
+      var afI = W_WORLD.findIndex(function (x) { return x.id === 'AF'; });
+      if (afI >= 0) { $('w-continent').value = String(afI); cont = W_WORLD[afI]; return wFillCountries(true); }
+    }
+    if (mi >= 0) sel.value = String(mi);
+  }
+  wFillCities('');
+}
+function wFillCities(filter) {
+  var cont = W_WORLD[+($('w-continent').value || 0)];
+  var ctry = cont.countries[+($('w-country').value || 0)];
+  var sel = $('w-city'); sel.innerHTML = '';
+  var list = ctry.cities, names = null;
+  if (filter) {
+    var f = filter.toLowerCase();
+    var all = [];
+    W_WORLD.forEach(function (co) { co.countries.forEach(function (cu) { cu.cities.forEach(function (ci) { all.push({ n: ci[0], la: ci[1], lo: ci[2], cn: cu.n }); }); }); });
+    list = all.filter(function (x) { return (x.n + ' ' + x.cn).toLowerCase().indexOf(f) >= 0; }).slice(0, 60);
+    list.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.n + ' — ' + c.cn; o.setAttribute('data-la', c.la); o.setAttribute('data-lo', c.lo); o.setAttribute('data-n', c.n + '، ' + c.cn); sel.appendChild(o); });
+  } else {
+    list.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c[0]; o.setAttribute('data-la', c[1]); o.setAttribute('data-lo', c[2]); o.setAttribute('data-n', c[0] + '، ' + ctry.n); sel.appendChild(o); });
+  }
+  sel.onchange = function () {
+    var o = sel.options[sel.selectedIndex]; if (!o) return;
+    loadWeather(+o.getAttribute('data-la'), +o.getAttribute('data-lo'), o.getAttribute('data-n'));
+  };
+  var had = cached('kh_weather');
+  if (!(had && had.data) && sel.options.length) sel.onchange();
 }
 function loadWeather(lat, lon, name) {
   $('w-status').textContent = '⏳ جاري التحديث...';
@@ -1077,7 +1130,7 @@ $('z-calc').onclick = function () {
 
 <script>
 /* ===== settings + in-app update ===== */
-var APP_VERSION = '1.2.1';
+var APP_VERSION = '1.3.0';
 $('app-version').textContent = APP_VERSION;
 $('btn-settings').onclick = function () { errCount(); $('settings-overlay').classList.add('open'); };
 $('btn-close-settings').onclick = function () { $('settings-overlay').classList.remove('open'); };
