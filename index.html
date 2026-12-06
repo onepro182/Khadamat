@@ -1105,7 +1105,7 @@ function khCheckUpdate(manual) {
       khUpdatePending = true;
       if (manual) khApplyUpdate();
     } else if (manual) {
-      st.textContent = '✅ أنت على آخر إصدار (' + APP_VERSION + ')';
+      st.textContent = 'تتوفر على آخر نسخة للبرنامج .. دعواتكم مع المطور .';
     }
   }).catch(function () { if (manual) $('update-status').textContent = '⚠️ تعذر فحص التحديثات'; });
 }
