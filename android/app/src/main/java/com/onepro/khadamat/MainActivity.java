@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private static final String LOCAL_URL = "file:///android_asset/www/index.html";
     private WebView web;
     private boolean failedOver = false;
+    private static final String BACK_JS = "(function(){try{var home=document.getElementById('home');var v=document.querySelector('.screen.active');if(v&&v!==home){var b=v.querySelector('[data-back]');if(b){b.click();}else{v.classList.remove('active');if(home){home.classList.add('active');}}return true;}}catch(e){}return false;})()";
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
     private FrameLayout fullscreenContainer;
@@ -117,18 +118,21 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (customView != null && web != null) {
-            WebChromeClient client = null;
-            if (customViewCallback != null) { try { customViewCallback.onCustomViewHidden(); } catch (Exception ignored) {} }
-            fullscreenContainer.removeView(customView);
-            fullscreenContainer.setVisibility(View.GONE);
-            customView = null;
-            customViewCallback = null;
-            web.setVisibility(View.VISIBLE);
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-            return;
-        }
-        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript(BACK_JS, value -> {
+            if ("true".equals(value)) return;
+            if (customView != null) {
+                if (customViewCallback != null) { try { customViewCallback.onCustomViewHidden(); } catch (Exception ignored) {} }
+                fullscreenContainer.removeView(customView);
+                fullscreenContainer.setVisibility(View.GONE);
+                customView = null;
+                customViewCallback = null;
+                web.setVisibility(View.VISIBLE);
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                return;
+            }
+            if (web.canGoBack()) web.goBack(); else MainActivity.super.onBackPressed();
+        });
     }
 }
