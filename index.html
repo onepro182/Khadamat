@@ -1185,5 +1185,8 @@ errCount();
   if (o) o.addEventListener('click', function(e){ if (e.target === o) o.classList.remove('open'); });
 })();
 </script>
+<style>
+#settings-overlay .modal .row:last-child{position:sticky;bottom:0;background:var(--surface);padding:10px 0 4px;z-index:5;}
+</style>
 </body>
 </html>
