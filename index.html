@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>خدمات — Khadamat</title>
+<meta name="description" content="صيدليات الحراسة والأقرب إليك، صرف العملات، أسعار الذهب، والطقس في المغرب">
+<meta name="theme-color" content="#062e21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020d08; --surface:#062e21; --surface2:#0a3d2c; --line:rgba(212,175,55,.14);
+  --gold:#d4af37; --gold2:#e6c86e; --text:#efe6c8; --muted:#9db3a5; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Alexandria',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px 300px at 50% -80px,rgba(212,175,55,.12),transparent)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;
+  background:rgba(2,13,8,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header img{width:42px;height:42px;border-radius:12px;border:1px solid var(--line)}
+header .titles{flex:1}
+header h1{font-size:20px;color:var(--gold2);font-weight:700;line-height:1.1}
+header .tag{font-size:11px;color:var(--muted)}
+.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--gold2);width:40px;height:40px;
+  border-radius:12px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 12px;text-align:center;cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.96)}
+.card .ic{font-size:34px;margin-bottom:8px}
+.card .t{font-weight:600;font-size:15px}
+.card .s{font-size:11px;color:var(--muted);margin-top:3px}
+.screen{display:none;animation:fadeIn .25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bar h2{flex:1;font-size:18px;color:var(--gold2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+label.lbl{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+select,input[type=text],input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--text);font-family:inherit;font-size:15px}
+select:focus,input:focus{outline:none;border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;padding:11px 18px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--gold),#b8912a);color:#1a1200;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer}
+.btn.ghost{background:var(--surface2);color:var(--gold2);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface2);margin-bottom:8px}
+.item .info{flex:1;min-width:0}
+.item .name{font-weight:600;font-size:14px}
+.item .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.item .actions{display:flex;gap:6px;flex-shrink:0}
+.item .actions a{width:36px;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:700}
+.badge.on{background:rgba(46,204,113,.15);color:#2ecc71;border:1px solid rgba(46,204,113,.3)}
+.big{font-size:26px;font-weight:700;color:var(--gold2);text-align:center;padding:10px 0}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+.status{font-size:12px;color:var(--muted);text-align:center;padding:8px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--muted);text-align:center;font-size:13px;font-weight:600;cursor:pointer}
+.tab.active{background:var(--surface2);color:var(--gold2);border-color:var(--gold)}
+#map{height:280px;border-radius:14px;border:1px solid var(--line);margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.day{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px}
+.day .t{font-size:16px;font-weight:700;color:var(--gold2);margin:4px 0}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:640px;
+  padding:20px;max-height:80vh;overflow-y:auto}
+.modal h3{color:var(--gold2);margin-bottom:14px;font-size:17px}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:none}
+.mrow .l{flex:1;font-size:14px}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(2,13,8,.95);border-top:1px solid var(--line);
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom));text-align:center;font-size:10.5px;color:var(--muted)}
+.toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--gold);
+  color:var(--text);padding:10px 18px;border-radius:99px;font-size:13px;z-index:99;display:none}
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.png" alt="شعار خدمات">
+  <div class="titles"><h1>خدمات</h1><div class="tag">Khadamat — خدمات يومية في المغرب</div></div>
+  <button class="icon-btn" id="btn-settings" title="الإعدادات">⚙️</button>
+</header>
+<main>
+  <div id="home" class="screen active">
+    <div class="grid">
+      <div class="card" id="card-pharm"><div class="ic">💊</div><div class="t">الصيدليات</div><div class="s">الحراسة والأقرب إليك</div></div>
+      <div class="card" id="card-fx"><div class="ic">💱</div><div class="t">العملات</div><div class="s">أسعار الصرف اليوم</div></div>
+      <div class="card" id="card-gold"><div class="ic">🪙</div><div class="t">الذهب</div><div class="s">سعر الغرام بالدرهم</div></div>
+      <div class="card" id="card-weather"><div class="ic">🌤️</div><div class="t">الطقس</div><div class="s">اليوم و 5 أيام</div></div>
+    </div>
+  </div>
+
+  <div id="screen-pharm" class="screen">
+    <div class="bar"><button class="icon-btn" data-back>→</button><h2>💊 الصيدليات</h2></div>
+    <div class="tabs">
+      <div class="tab active" id="tab-garde">🌙 صيدليات الحراسة</div>
+      <div class="tab" id="tab-near">📍 الأقرب إليك</div>
+    </div>
+    <div id="pane-garde">
+      <div class="panel">
+        <label class="lbl">المدينة</label>
+        <select id="pharm-city"></select>
+      </div>
+      <div id="pharm-garde-status" class="status"></div>
+      <div id="pharm-garde-list"></div>
+      <div class="note">المصدر: <a href="https://sihamaroc.com" style="color:var(--gold2)">sihamaroc.com</a> — يُحدَّث دوريًا</div>
+    </div>
+    <div id="pane-near" style="display:none">
+      <div class="panel">
+        <div class="status">📍 للبحث عن الصيدليات القريبة، نحتاج موقعك.</div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="btn-near">🔍 البحث عن الأقرب</button></div>
+        <div class="note">موقعك لا يُرسل إلا لخدمة OpenStreetMap للبحث.</div>
+      </div>
+      <div id="near-status" class="status"></div>
+      <div id="map" style="display:none"></div>
+      <div id="near-list"></div>
+      <div class="note">المصدر: © مساهمو OpenStreetMap</div>
+    </div>
+  </div>
+
+  <div id="screen-fx" class="screen">
+    <div class="bar"><button class="icon-btn" data-back>→</button><h2>💱 صرف العملات</h2></div>
+    <div class="panel">
+      <label class="lbl">المبلغ</label>
+      <input type="number" id="fx-amount" value="100" inputmode="decimal">
+      <div class="row" style="margin-top:8px">
+        <div><label class="lbl">من</label><select id="fx-from"></select></div>
+        <div><label class="lbl">إلى</label><select id="fx-to"></select></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" id="fx-swap">⇄ عكس</button>
+        <button class="btn" id="fx-refresh">🔄 تحديث الأسعار</button>
+      </div>
+    </div>
+    <div class="big" id="fx-result">—</div>
+    <div class="status" id="fx-status"></div>
+    <div class="note">المصدر: open.er-api.com (أسعار إرشادية، مجانية)</div>
+  </div>
+
+  <div id="screen-gold" class="screen">
+    <div class="bar"><button class="icon-btn" data-back>→</button><h2>🪙 أسعار الذهب</h2></div>
+    <div class="panel" style="text-align:center">
+      <div class="lbl">الذهب 24 قيراط (للغرام)</div>
+      <div class="big" id="gold-24">—</div>
+      <div class="row" style="margin-top:6px">
+        <div><div class="lbl" style="text-align:center">21 قيراط</div><div style="font-size:18px;font-weight:700;color:var(--text);text-align:center" id="gold-21">—</div></div>
+        <div><div class="lbl" style="text-align:center">18 قيراط</div><div style="font-size:18px;font-weight:700;color:var(--text);text-align:center" id="gold-18">—</div></div>
+        <div><div class="lbl" style="text-align:center">الفضة/غ</div><div style="font-size:18px;font-weight:700;color:var(--text);text-align:center" id="silver">—</div></div>
+      </div>
+    </div>
+    <div class="status" id="gold-status"></div>
+    <div class="row" style="max-width:300px;margin:10px auto 0"><button class="btn" id="gold-refresh" style="width:100%">🔄 تحديث</button></div>
+    <div class="note">المصدر: gold-api.com + open.er-api.com (أسعار إرشادية)</div>
+  </div>
+
+  <div id="screen-weather" class="screen">
+    <div class="bar"><button class="icon-btn" data-back>→</button><h2>🌤️ الطقس</h2></div>
+    <div class="panel">
+      <label class="lbl">المدينة</label>
+      <div class="row">
+        <select id="w-city"></select>
+        <button class="icon-btn" id="w-locate" title="موقعي" style="flex:0 0 44px;height:44px">📍</button>
+      </div>
+    </div>
+    <div class="panel" style="text-align:center" id="w-now">
+      <div style="font-size:44px" id="w-ic">🌡️</div>
+      <div class="big" id="w-temp">—</div>
+      <div class="sub" style="color:var(--muted);font-size:13px" id="w-desc">اختر مدينة أو استعمل موقعك</div>
+      <div class="row" style="margin-top:10px;font-size:12px;color:var(--muted)">
+        <div>💨 <span id="w-wind">—</span></div>
+        <div>💧 <span id="w-hum">—</span></div>
+        <div>🌧️ <span id="w-rain">—</span></div>
+      </div>
+    </div>
+    <div class="days" id="w-days"></div>
+    <div class="status" id="w-status"></div>
+    <div class="note">المصدر: open-meteo.com (مجاني، بلا مفتاح)</div>
+  </div>
+</main>
+
+<div class="overlay" id="settings-overlay">
+  <div class="modal">
+    <h3>⚙️ الإعدادات</h3>
+    <div class="mrow"><div class="l">🔄 التحديثات</div><button class="btn ghost" id="btn-check-update">فحص</button></div>
+    <div id="update-status" class="note" style="text-align:right;padding:4px">آخر فحص: —</div>
+    <div class="mrow"><div class="l">ℹ️ الإصدار</div><span class="note" id="app-version">1.0.0</span></div>
+    <div class="mrow"><div class="l">🧱 تطبيق مصاحب</div><a href="https://onepro182.github.io/YaMousahil/" target="_blank" rel="noopener" style="color:var(--gold2);font-size:13px">يا مُسهِّل (إسلاميات)</a></div>
+    <div class="mrow"><div class="l">⚠️ سجل الأخطاء</div><button class="btn ghost" id="btn-errors">عرض (0)</button></div>
+    <div class="note" id="errors-list" style="display:none;text-align:right;max-height:150px;overflow-y:auto"></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="btn-close-settings" style="width:100%">إغلاق</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<footer>خدمات — Khadamat • البيانات من مصادرها المذكورة مع كل خدمة</footer>
+
+<script>
+/* ===== helpers ===== */
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+  return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+  $(id).classList.add('active'); window.scrollTo(0, 0);
+}
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 2600); }
+var ERR_KEY = 'kh_error_log';
+function logErr(msg) { try { var a = JSON.parse(localStorage.getItem(ERR_KEY) || '[]');
+  a.unshift({ t: new Date().toISOString(), m: String(msg).slice(0, 200) }); a = a.slice(0, 30);
+  localStorage.setItem(ERR_KEY, JSON.stringify(a)); errCount(); } catch (e) {} }
+function errCount() { try { var a = JSON.parse(localStorage.getItem(ERR_KEY) || '[]');
+  $('btn-errors').textContent = 'عرض (' + a.length + ')'; } catch (e) {} }
+window.addEventListener('error', function (e) { logErr(e.message || 'error'); });
+window.addEventListener('unhandledrejection', function (e) { logErr('promise: ' + (e.reason && e.reason.message || e.reason)); });
+function cached(key) { try { var o = JSON.parse(localStorage.getItem(key) || 'null'); return o; } catch (e) { return null; } }
+function cacheSet(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+function fmtAge(ts) { var m = Math.round((Date.now() - ts) / 60000);
+  return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' د' : 'منذ ' + Math.round(m / 60) + ' س'; }
+function fetchJson(url, ms) {
+  return Promise.race([ fetch(url).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }),
+    new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms || 10000); }) ]);
+}
+/* ===== navigation ===== */
+$('card-pharm').onclick = function () { showScreen('screen-pharm'); initPharm(); };
+$('card-fx').onclick = function () { showScreen('screen-fx'); initFx(); };
+$('card-gold').onclick = function () { showScreen('screen-gold'); loadGold(false); };
+$('card-weather').onclick = function () { showScreen('screen-weather'); initWeather(); };
+document.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = function () { showScreen('home'); }; });
+$('tab-garde').onclick = function () { setPharmTab(true); };
+$('tab-near').onclick = function () { setPharmTab(false); };
+function setPharmTab(garde) {
+  $('tab-garde').classList.toggle('active', garde); $('tab-near').classList.toggle('active', !garde);
+  $('pane-garde').style.display = garde ? '' : 'none'; $('pane-near').style.display = garde ? 'none' : '';
+}
+</script>
+<script>
+/* ===== pharmacies ===== */
+var SIHA_URLS = [
+  'assets/data/siha/',
+  'https://cdn.jsdelivr.net/gh/onepro182/Khadamat@main/assets/data/siha/',
+  'https://raw.githubusercontent.com/onepro182/Khadamat/main/assets/data/siha/'
+];
+function sihaLoad(file) {
+  var t = Date.now();
+  var chain = Promise.reject(new Error('start'));
+  SIHA_URLS.forEach(function (base) {
+    chain = chain.catch(function () { return fetchJson(base + file + '?t=' + t, 9000); });
+  });
+  return chain;
+}
+var pharmInited = false;
+function initPharm() {
+  if (pharmInited) { loadGarde($('pharm-city').value); return; }
+  pharmInited = true;
+  sihaLoad('villes.json').then(function (d) {
+    var sel = $('pharm-city');
+    (d.villes || []).forEach(function (v) {
+      var o = document.createElement('option'); o.value = v.slug; o.textContent = v.ar; sel.appendChild(o);
+    });
+    sel.value = 'oujda';
+    sel.onchange = function () { loadGarde(sel.value); };
+    loadGarde('oujda');
+  }).catch(function (e) { $('pharm-garde-status').textContent = '⚠️ تعذر تحميل قائمة المدن'; logErr('villes: ' + e.message); });
+}
+function loadGarde(city) {
+  $('pharm-garde-status').textContent = '⏳ جاري التحميل...'; $('pharm-garde-list').innerHTML = '';
+  sihaLoad('pharmacies/' + city + '.json').then(function (d) {
+    var list = d.garde || [];
+    var upd = d.updated ? new Date(d.updated).toLocaleDateString('ar-MA', { day: 'numeric', month: 'long' }) : '';
+    $('pharm-garde-status').textContent = list.length + ' صيدلية حراسة' + (upd ? ' — آخر تحديث: ' + upd : '');
+    $('pharm-garde-list').innerHTML = list.map(function (p) {
+      var tel = (p.tel || '').replace(/\s/g, '');
+      return '<div class="item"><div class="info"><div class="name">' + esc(p.nom) + ' <span class="badge on">حراسة</span></div>' +
+        '<div class="sub">' + esc(p.adresse || '') + '</div>' +
+        (p.tel ? '<div class="sub">📞 ' + esc(p.tel) + '</div>' : '') + '</div>' +
+        '<div class="actions">' +
+        (tel ? '<a href="tel:' + esc(tel) + '">📞</a>' : '') +
+        (isFinite(p.lat) && isFinite(p.lon) ? '<a href="https://www.openstreetmap.org/?mlat=' + p.lat + '&mlon=' + p.lon + '#map=17/' + p.lat + '/' + p.lon + '" target="_blank" rel="noopener">🗺️</a>' : '') +
+        '</div></div>';
+    }).join('') || '<div class="status">لا توجد بيانات لهذه المدينة</div>';
+  }).catch(function (e) { $('pharm-garde-status').textContent = '⚠️ تعذر التحميل — تحقق من الاتصال'; logErr('garde ' + city + ': ' + e.message); });
+}
+/* --- nearest via geolocation + Overpass + leaflet (lazy) --- */
+var leafletP = null;
+function ensureLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (leafletP) return leafletP;
+  leafletP = new Promise(function (res, rej) {
+    var l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload = res; s.onerror = function () { rej(new Error('leaflet')); };
+    document.head.appendChild(s);
+  });
+  return leafletP;
+}
+var nearMap = null;
+$('btn-near').onclick = function () {
+  $('near-status').textContent = '⏳ جاري تحديد الموقع...';
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    findNear(pos.coords.latitude, pos.coords.longitude);
+  }, function () {
+    $('near-status').textContent = '⚠️ تعذر تحديد الموقع — فعّل خدمة الموقع';
+  }, { timeout: 12000, enableHighAccuracy: true });
+};
+function findNear(lat, lon) {
+  $('near-status').textContent = '⏳ جاري البحث...';
+  var q = '[out:json][timeout:25];(node["amenity"="pharmacy"](around:3000,' + lat + ',' + lon + ');way["amenity"="pharmacy"](around:3000,' + lat + ',' + lon + '););out center 30;';
+  fetchJson('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q), 25000).then(function (d) {
+    var els = (d.elements || []).map(function (e) {
+      var la = e.lat || (e.center && e.center.lat), lo = e.lon || (e.center && e.center.lon);
+      return { name: (e.tags && e.tags.name) || 'صيدلية', lat: la, lon: lo,
+        phone: e.tags && (e.tags.phone || e.tags['contact:phone']) || '',
+        dist: Math.round(haversine(lat, lon, la, lo)) };
+    }).filter(function (p) { return isFinite(p.lat) && isFinite(p.lon); });
+    els.sort(function (a, b) { return a.dist - b.dist; });
+    renderNear(lat, lon, els.slice(0, 15));
+  }).catch(function (e) { $('near-status').textContent = '⚠️ تعذر البحث — حاول لاحقًا'; logErr('overpass: ' + e.message); });
+}
+function haversine(a, b, c, d) {
+  var R = 6371000, rad = Math.PI / 180;
+  var h = Math.sin((c - a) * rad / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin((d - b) * rad / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function renderNear(lat, lon, list) {
+  $('near-status').textContent = list.length + ' صيدلية في محيط 3 كلم';
+  ensureLeaflet().then(function () {
+    $('map').style.display = 'block';
+    if (nearMap) { nearMap.remove(); nearMap = null; }
+    nearMap = L.map('map').setView([lat, lon], 14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(nearMap);
+    L.marker([lat, lon]).addTo(nearMap).bindPopup('📍 موقعك');
+    list.forEach(function (p) { L.marker([p.lat, p.lon]).addTo(nearMap).bindPopup(esc(p.name)); });
+  }).catch(function () {});
+  $('near-list').innerHTML = list.map(function (p) {
+    return '<div class="item"><div class="info"><div class="name">' + esc(p.name) + '</div>' +
+      '<div class="sub">📏 ' + (p.dist >= 1000 ? (p.dist / 1000).toFixed(1) + ' كلم' : p.dist + ' م') + '</div></div>' +
+      '<div class="actions">' +
+      (p.phone ? '<a href="tel:' + esc(p.phone.replace(/\s/g, '')) + '">📞</a>' : '') +
+      '<a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon + '" target="_blank" rel="noopener">🧭</a>' +
+      '</div></div>';
+  }).join('');
+}
+</script>
+<script>
+/* ===== currency ===== */
+var FX_CURRENCIES = [
+  {c:'MAD',n:'درهم مغربي',r:9.936862},{c:'USD',n:'دولار أمريكي',r:1},{c:'EUR',n:'يورو',r:0.907194},
+  {c:'GBP',n:'جنيه إسترليني',r:0.755715},{c:'SAR',n:'ريال سعودي',r:3.82571},{c:'AED',n:'درهم إماراتي',r:3.6725},
+  {c:'QAR',n:'ريال قطري',r:3.64425},{c:'KWD',n:'دينار كويتي',r:0.311952},{c:'DZD',n:'دينار جزائري',r:137.172636},
+  {c:'TND',n:'دينار تونسي',r:3.0085},{c:'EGP',n:'جنيه مصري',r:53.502064},{c:'TRY',n:'ليرة تركية',r:50.333801},
+  {c:'CAD',n:'دولار كندي',r:1.42735},{c:'AUD',n:'دولار أسترالي',r:1.476669},{c:'CHF',n:'فرنك سويسري',r:0.837484},
+  {c:'CNY',n:'يوان صيني',r:6.6717},{c:'JPY',n:'ين ياباني',r:159.735},{c:'INR',n:'روبية هندية',r:94.26395},
+  {c:'BRL',n:'ريال برازيلي',r:5.6666},{c:'ZAR',n:'راند جنوب إفريقي',r:16.976255}
+];
+var fxInited = false;
+function initFx() {
+  if (fxInited) return; fxInited = true;
+  var saved = cached('kh_fx');
+  if (saved && saved.rates) FX_CURRENCIES.forEach(function (c) { if (isFinite(saved.rates[c.c])) c.r = saved.rates[c.c]; });
+  ['fx-from', 'fx-to'].forEach(function (id) {
+    var sel = $(id);
+    FX_CURRENCIES.forEach(function (c) {
+      var o = document.createElement('option'); o.value = c.c; o.textContent = c.c + ' - ' + c.n; sel.appendChild(o);
+    });
+  });
+  $('fx-from').value = 'MAD'; $('fx-to').value = 'EUR';
+  ['fx-amount', 'fx-from', 'fx-to'].forEach(function (id) { $(id).addEventListener('input', calcFx); });
+  $('fx-swap').onclick = function () { var a = $('fx-from').value; $('fx-from').value = $('fx-to').value; $('fx-to').value = a; calcFx(); };
+  $('fx-refresh').onclick = function () { refreshFx(true); };
+  calcFx(); refreshFx(false);
+}
+function fxRate(code) { var f = FX_CURRENCIES.filter(function (c) { return c.c === code; })[0]; return f ? f.r : 1; }
+function calcFx() {
+  var amt = parseFloat($('fx-amount').value) || 0;
+  var from = fxRate($('fx-from').value), to = fxRate($('fx-to').value);
+  var out = amt / from * to;
+  $('fx-result').textContent = out.toLocaleString('ar-MA', { maximumFractionDigits: 2 }) + ' ' + $('fx-to').value;
+}
+function refreshFx(loud) {
+  $('fx-status').textContent = '⏳ جاري التحديث...';
+  fetchJson('https://open.er-api.com/v6/latest/USD', 9000).then(function (j) {
+    if (!j || !j.rates) throw new Error('bad');
+    FX_CURRENCIES.forEach(function (c) { if (isFinite(j.rates[c.c])) c.r = j.rates[c.c]; });
+    var rates = {}; FX_CURRENCIES.forEach(function (c) { rates[c.c] = c.r; });
+    cacheSet('kh_fx', { rates: rates, ts: Date.now() });
+    $('fx-status').textContent = '✅ مُحدَّثة ' + fmtAge(Date.now());
+    calcFx();
+  }).catch(function (e) {
+    var saved = cached('kh_fx');
+    $('fx-status').textContent = saved ? '📴 آخر تحديث ' + fmtAge(saved.ts) : '⚠️ الأسعار المضمّنة (تقريبية)';
+    if (loud) toast('تعذر تحديث الأسعار'); logErr('fx: ' + e.message);
+  });
+}
+/* ===== gold ===== */
+function loadGold(loud) {
+  $('gold-status').textContent = '⏳ جاري التحديث...';
+  var goldUsd, silverUsd, usdMad;
+  fetchJson('https://api.gold-api.com/price/XAU', 9000).then(function (j) {
+    goldUsd = j.price; return fetchJson('https://api.gold-api.com/price/XAG', 9000);
+  }).then(function (j) {
+    silverUsd = j.price; return fetchJson('https://open.er-api.com/v6/latest/USD', 9000);
+  }).then(function (j) {
+    usdMad = j.rates && j.rates.MAD;
+    if (!isFinite(usdMad)) throw new Error('mad');
+    var g24 = goldUsd / 31.1035 * usdMad, sil = silverUsd / 31.1035 * usdMad;
+    renderGold(g24, sil);
+    cacheSet('kh_gold', { g24: g24, sil: sil, ts: Date.now() });
+    $('gold-status').textContent = '✅ مُحدَّثة ' + fmtAge(Date.now());
+  }).catch(function (e) {
+    var saved = cached('kh_gold');
+    if (saved) { renderGold(saved.g24, saved.sil); $('gold-status').textContent = '📴 آخر تحديث ' + fmtAge(saved.ts); }
+    else { $('gold-status').textContent = '⚠️ تعذر تحميل الأسعار — تحقق من الاتصال'; }
+    if (loud) toast('تعذر تحديث الأسعار'); logErr('gold: ' + e.message);
+  });
+}
+function renderGold(g24, sil) {
+  var f = function (v) { return v.toLocaleString('ar-MA', { maximumFractionDigits: 2 }) + ' د.م.'; };
+  $('gold-24').textContent = f(g24);
+  $('gold-21').textContent = f(g24 * 21 / 24);
+  $('gold-18').textContent = f(g24 * 18 / 24);
+  $('silver').textContent = f(sil);
+}
+$('gold-refresh').onclick = function () { loadGold(true); };
+</script>
+<script>
+/* ===== weather ===== */
+var W_CITIES = [
+  {n:'وجدة',la:34.68,lo:-1.91},{n:'الدار البيضاء',la:33.57,lo:-7.59},{n:'الرباط',la:34.02,lo:-6.84},
+  {n:'فاس',la:34.03,lo:-5.0},{n:'مراكش',la:31.63,lo:-7.99},{n:'طنجة',la:35.76,lo:-5.83},
+  {n:'أكادير',la:30.42,lo:-9.6},{n:'مكناس',la:33.89,lo:-5.55},{n:'الناظور',la:35.17,lo:-2.93},
+  {n:'العيون',la:27.13,lo:-13.19},{n:'الداخلة',la:23.68,lo:-15.96}
+];
+var W_CODES = { 0:['☀️','سماء صافية'],1:['🌤️','صافية غالبًا'],2:['⛅','غائم جزئيًا'],3:['☁️','غائم'],
+  45:['🌫️','ضباب'],48:['🌫️','ضباب متجمد'],51:['🌦️','رذاذ خفيف'],53:['🌦️','رذاذ'],55:['🌦️','رذاذ كثيف'],
+  61:['🌧️','مطر خفيف'],63:['🌧️','مطر'],65:['🌧️','مطر غزير'],66:['🌧️','مطر متجمد'],67:['🌧️','مطر متجمد غزير'],
+  71:['🌨️','ثلج خفيف'],73:['🌨️','ثلج'],75:['🌨️','ثلج كثيف'],77:['🌨️','حبيبات ثلج'],
+  80:['🌦️','زخات خفيفة'],81:['🌦️','زخات'],82:['🌦️','زخات عنيفة'],
+  85:['🌨️','زخات ثلجية'],86:['🌨️','زخات ثلجية كثيفة'],95:['⛈️','عاصفة رعدية'],96:['⛈️','عاصفة مع بَرَد'],99:['⛈️','عاصفة مع بَرَد غزير'] };
+var W_DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var wInited = false;
+function initWeather() {
+  if (wInited) return; wInited = true;
+  var sel = $('w-city');
+  W_CITIES.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.n; sel.appendChild(o); });
+  sel.onchange = function () { loadWeather(W_CITIES[sel.value].la, W_CITIES[sel.value].lo, W_CITIES[sel.value].n); };
+  $('w-locate').onclick = function () {
+    $('w-status').textContent = '⏳ جاري تحديد الموقع...';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      loadWeather(p.coords.latitude, p.coords.longitude, 'موقعك');
+    }, function () { $('w-status').textContent = '⚠️ تعذر تحديد الموقع'; }, { timeout: 12000 });
+  };
+  var saved = cached('kh_weather');
+  if (saved && saved.data) { renderWeather(saved.data, saved.name); $('w-status').textContent = '📴 آخر تحديث ' + fmtAge(saved.ts); }
+  else loadWeather(W_CITIES[0].la, W_CITIES[0].lo, W_CITIES[0].n);
+}
+function loadWeather(lat, lon, name) {
+  $('w-status').textContent = '⏳ جاري التحديث...';
+  var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=6&timezone=auto';
+  fetchJson(u, 12000).then(function (d) {
+    if (!d || !d.current) throw new Error('bad');
+    renderWeather(d, name);
+    cacheSet('kh_weather', { data: d, name: name, ts: Date.now() });
+    $('w-status').textContent = '✅ مُحدَّث ' + fmtAge(Date.now());
+  }).catch(function (e) {
+    $('w-status').textContent = '⚠️ تعذر التحديث'; logErr('weather: ' + e.message);
+  });
+}
+function renderWeather(d, name) {
+  var c = d.current, wc = W_CODES[c.weather_code] || ['🌡️', '—'];
+  $('w-ic').textContent = wc[0];
+  $('w-temp').textContent = Math.round(c.temperature_2m) + '°';
+  $('w-desc').textContent = wc[1] + ' — ' + name;
+  $('w-wind').textContent = Math.round(c.wind_speed_10m) + ' كلم/س';
+  $('w-hum').textContent = c.relative_humidity_2m + '٪';
+  $('w-rain').textContent = (c.precipitation || 0) + ' مم';
+  var days = '';
+  for (var i = 1; i <= 5 && d.daily && d.daily.time[i]; i++) {
+    var dt = new Date(d.daily.time[i] + 'T12:00:00');
+    var w = W_CODES[d.daily.weather_code[i]] || ['🌡️', ''];
+    days += '<div class="day"><div>' + W_DAYS[dt.getDay()] + '</div><div style="font-size:20px">' + w[0] + '</div>' +
+      '<div class="t">' + Math.round(d.daily.temperature_2m_max[i]) + '°/' + Math.round(d.daily.temperature_2m_min[i]) + '°</div>' +
+      '<div style="color:var(--muted)">🌧️' + (d.daily.precipitation_probability_max[i] || 0) + '٪</div></div>';
+  }
+  $('w-days').innerHTML = days;
+}
+</script>
+<script>
+/* ===== settings + in-app update ===== */
+var APP_VERSION = '1.0.0';
+$('app-version').textContent = APP_VERSION;
+$('btn-settings').onclick = function () { errCount(); $('settings-overlay').classList.add('open'); };
+$('btn-close-settings').onclick = function () { $('settings-overlay').classList.remove('open'); };
+$('settings-overlay').onclick = function (e) { if (e.target === this) this.classList.remove('open'); };
+$('btn-errors').onclick = function () {
+  var el = $('errors-list'), a = [];
+  try { a = JSON.parse(localStorage.getItem(ERR_KEY) || '[]'); } catch (e) {}
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  el.innerHTML = a.length ? a.map(function (x) { return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">' +
+    esc(x.t.slice(0, 16).replace('T', ' ')) + ' — ' + esc(x.m) + '</div>'; }).join('') : 'لا أخطاء مسجّلة';
+};
+var khUpdatePending = false;
+function khCheckUpdate(manual) {
+  return fetchJson('version.json?t=' + Date.now(), 8000).then(function (j) {
+    var st = $('update-status');
+    if (j && j.version && j.version !== APP_VERSION) {
+      st.textContent = '🆕 يتوفر إصدار جديد (' + j.version + ')';
+      khUpdatePending = true;
+      if (manual) khApplyUpdate();
+    } else if (manual) {
+      st.textContent = '✅ أنت على آخر إصدار (' + APP_VERSION + ')';
+    }
+  }).catch(function () { if (manual) $('update-status').textContent = '⚠️ تعذر فحص التحديثات'; });
+}
+function khApplyUpdate() {
+  $('update-status').textContent = '⏳ جاري التحديث...';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+      else if (reg) reg.update();
+      setTimeout(function () { location.reload(); }, 1200);
+    }).catch(function () { location.reload(); });
+  } else location.reload();
+}
+$('btn-check-update').onclick = function () {
+  $('update-status').textContent = '⏳ جاري الفحص...';
+  khCheckUpdate(true);
+};
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    reg.addEventListener('updatefound', function () {
+      var w = reg.installing; if (!w) return;
+      w.addEventListener('statechange', function () {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) khUpdatePending = true;
+      });
+    });
+  }).catch(function () {});
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (khUpdatePending) { khUpdatePending = false; location.reload(); }
+  });
+}
+setTimeout(function () { khCheckUpdate(false); }, 8000);
+errCount();
+</script>
+</body>
+</html>
