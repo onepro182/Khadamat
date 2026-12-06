@@ -1157,6 +1157,7 @@ function khCheckUpdate(manual) {
       st.textContent = '🆕 يتوفر إصدار جديد (' + j.version + ')';
       khUpdatePending = true;
       if (manual) khApplyUpdate();
+      else if (window.khShowUpdateDialog) window.khShowUpdateDialog(j.version);
     } else if (manual) {
       st.textContent = 'تتوفر على آخر نسخة للبرنامج .. دعواتكم مع المطور .';
     }
@@ -1241,5 +1242,26 @@ errCount();
 <style>
 #settings-overlay .modal .row:last-child{position:sticky;bottom:0;background:var(--surface);padding:10px 0 4px;z-index:5;}
 </style>
+<div class="overlay" id="update-dialog" style="z-index:100001;">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:30px;">🔄</div>
+    <h3>يتوفر تحديث جديد</h3>
+    <p class="note" id="update-dialog-ver" style="line-height:2;"></p>
+    <div class="row" style="gap:10px;justify-content:center;margin-top:10px;">
+      <button class="btn ghost" id="btn-update-now" style="min-width:120px;">⬇ التحديث الآن</button>
+      <button class="btn ghost" id="btn-update-later" style="min-width:120px;">لاحقًا</button>
+    </div>
+  </div>
+</div>
+<script>
+window.khShowUpdateDialog = function (ver) {
+  var d = document.getElementById('update-dialog');
+  if (!d) return;
+  document.getElementById('update-dialog-ver').textContent = 'الإصدار ' + ver + ' متاح الآن';
+  d.classList.add('open');
+  document.getElementById('btn-update-now').onclick = function () { d.classList.remove('open'); khApplyUpdate(); };
+  document.getElementById('btn-update-later').onclick = function () { d.classList.remove('open'); };
+};
+</script>
 </body>
 </html>
