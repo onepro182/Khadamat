@@ -1242,6 +1242,10 @@ errCount();
 </script>
 <style>
 #settings-overlay .modal .row:last-child{position:sticky;bottom:0;background:var(--surface);padding:10px 0 4px;z-index:5;}
+@media (max-width:768px){
+#settings-overlay.open .modal .row:last-child{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:60;background:var(--surface);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);}
+#settings-overlay.open .modal{padding-bottom:96px;}
+}
 </style>
 <div class="overlay" id="update-dialog" style="z-index:100001;">
   <div class="modal" style="text-align:center;">
