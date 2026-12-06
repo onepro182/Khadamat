@@ -1076,7 +1076,7 @@ $('z-calc').onclick = function () {
 
 <script>
 /* ===== settings + in-app update ===== */
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.2.1';
 $('app-version').textContent = APP_VERSION;
 $('btn-settings').onclick = function () { errCount(); $('settings-overlay').classList.add('open'); };
 $('btn-close-settings').onclick = function () { $('settings-overlay').classList.remove('open'); };
@@ -1130,6 +1130,34 @@ if ('serviceWorker' in navigator) {
 }
 setTimeout(function () { khCheckUpdate(false); }, 8000);
 errCount();
+</script>
+<script>
+(function(){
+    if (window._khBackInit) return; window._khBackInit = true;
+    var home = document.getElementById('home');
+    function activeScreen(){ return document.querySelector('.screen.active'); }
+    var current = activeScreen();
+    function scan(){
+        var v = activeScreen();
+        if (v !== current) {
+            current = v;
+            if (v && v !== home) { try { history.pushState({khScreen: v.id}, ''); } catch(e){} }
+        }
+    }
+    try { history.replaceState({khScreen: 'home'}, ''); } catch(e){}
+    var mo = new MutationObserver(function(){ scan(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.screen'), function(el){ mo.observe(el, {attributes: true, attributeFilter: ['class', 'style']}); });
+    setInterval(scan, 700);
+    window.addEventListener('popstate', function(){
+        var v = activeScreen();
+        if (v && v !== home) {
+            var b = v.querySelector('[data-back]');
+            if (b) { b.click(); return; }
+            v.classList.remove('active');
+            if (home) home.classList.add('active');
+        }
+    });
+})();
 </script>
 </body>
 </html>
