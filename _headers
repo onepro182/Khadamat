@@ -1,0 +1,16 @@
+# En-tetes de securite (ajoutes le 2026-12-30). Pas de CSP complete : la page
+# utilise des scripts et des gestionnaires en ligne, il faut d'abord les sortir
+# dans des fichiers avant de pouvoir la bloquer sans casser le site.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(self), microphone=(), camera=()
+  Strict-Transport-Security: max-age=31536000
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
